@@ -20,7 +20,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install flet httpx
+          pip install flet httpx flet-cli
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -33,6 +33,10 @@ jobs:
         with:
           flutter-version: '3.27.4'
           channel: 'stable'
+          cache: true
+
+      - name: Verify Flutter
+        run: flutter --version
 
       - name: Accept Android licenses
         run: |
@@ -40,10 +44,18 @@ jobs:
 
       - name: Build APK
         run: |
-          flet build apk --no-rich-output
+          echo "y" | flet build apk --no-rich-output
+        env:
+          FLET_CLI_NO_RICH_OUTPUT: true
+
+      - name: Find APK
+        run: find . -name "*.apk" 2>/dev/null
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: metodos-numericos-apk
-          path: build/apk/*.apk
+          path: |
+            build/apk/*.apk
+            **/*.apk
+          if-no-files-found: warn
